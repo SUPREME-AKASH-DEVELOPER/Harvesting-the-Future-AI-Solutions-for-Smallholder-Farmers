@@ -1,127 +1,73 @@
-# 🌾 Harvesting the Future: AI Solutions for Smallholder Farmers
+# Harvesting AI
 
-**HarvestingAI** is a smart agricultural platform that leverages Artificial Intelligence to empower smallholder farmers with predictive insights, crop recommendations, and efficiency-boosting tools. Built using Flask for the backend and a static HTML interface for the frontend, it offers a lightweight and scalable solution for the future of farming.
+A farmer says what they see in the field, in Hindi or English, and hears what to do now and what to change next season.
 
----
-🔗 **Live Demo**:  
-- 🔁 Backend: [https://harvesting-the-future-ai-solutions-for.onrender.com](https://harvesting-the-future-ai-solutions-for.onrender.com)  
-- 🖼️ Frontend: [https://harvesting-the-future-ai-solutions.netlify.app](https://harvesting-the-future-ai-solutions.netlify.app)
+![Paper wheat in front of a pink paper sun](frontend/og.jpg)
 
----
+## How it helps
 
-## 🗂️ Project Structure
+- **Type it or say it.** The question can be spoken in Hindi or English, and the answer can be read aloud line by line. That matters for people who don't read easily.
+- **A field guide that's always there.** Twenty pages cover rust, blast, armyworm, whitefly, blight, water, soil, storage and safe spraying. Each one is in both languages.
+- **It works without the internet.** After the first visit, the site and the guide open with no signal.
+- **An AI helper on top.** When the server is running, it writes a page for the exact question and adds it below the guide's.
+- **It knows when to stop.** It never gives a pesticide brand or dose. It sends people to their Krishi Vigyan Kendra, or to the free Kisan Call Centre on 1800 180 1551.
 
-```
-Harvesting-the-Future-AI-Solutions-for-Smallholder-Farmers/
-│
-├── backend/
-│   ├── .env                 # Environment variables
-│   ├── app.py               # Main Flask backend app
-│   ├── git-pip.py           # Optional script for installing dependencies from Git
-│   └── requirements.txt     # List of backend dependencies
-│
-└── frontend/
-    ├── index.html           # Frontend UI
-    └── logo.png             # Project logo
-```
+## Run it
 
----
-
-## 🚀 Features
-
-- 🌱 Crop recommendation using AI
-- 🔍 Predictive analytics for yield and soil health
-- 📡 Flask backend server for logic and APIs
-- 🖥️ Static HTML frontend for ease of use
-- 🔒 Secure config management with `.env`
-
----
-
-## 🛠️ Setup Instructions
-
-### 1. Clone the Repository
+The website has no build step:
 
 ```bash
-git clone https://github.com/SUPREME-AKASH-DEVELOPER/Harvesting-the-Future-AI-Solutions-for-Smallholder-Farmers.git
-cd Harvesting-the-Future-AI-Solutions-for-Smallholder-Farmers
+cd frontend
+npx serve .
+node --test       # checks the guide in both languages
 ```
 
-### 2. Backend Setup
+The AI helper is optional. It needs a [Gemini API key](https://aistudio.google.com/apikey):
 
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+source venv/bin/activate     # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env         # put your key in .env and never commit it
+export $(grep -v '^#' .env | xargs)
+python app.py                # http://localhost:5000
+python -m unittest
 ```
 
-> Create a `.env` file in the `backend/` directory with your keys and secrets.
+The address of the helper is in the `advice-server` tag at the top of `frontend/index.html`.
 
-### 3. Start the Flask Server
+## The helper's one address
 
-```bash
-python app.py
+`POST /ask` with `{"query": "yellow powder on my wheat"}` replies with:
+
+```json
+{
+  "answer": {
+    "en": { "title": "…", "signs": "…", "now": ["…"], "next": ["…"] },
+    "hi": { "title": "…", "signs": "…", "now": ["…"], "next": ["…"] }
+  },
+  "english": "the same page as plain text",
+  "hindi": "the same page as plain text"
+}
 ```
 
-> Flask will run at `http://127.0.0.1:5000/` by default.
+An answer with anything missing is thrown away, and the website carries on with the guide.
 
-### 4. Frontend Access
+## What's where
 
-Open `frontend/index.html` in any browser to use the user interface.
+| File | What it does |
+| --- | --- |
+| `frontend/guide.js` | The twenty pages, and how a question finds the right one |
+| `frontend/words.js` | Every word on the screen, in both languages |
+| `frontend/art.js` | The wheat field and the seed packet pictures |
+| `frontend/sw.js` | Keeps the site on the device for when there's no signal |
+| `backend/app.py` | The AI helper |
+
+## Limits
+
+The guide is general advice, and it hasn't been reviewed by an agriculture officer. Soil, seed and weather differ from village to village, so check locally before spending money. The AI can be wrong, and its pages say so.
 
 ---
 
-## 📁 Sample `.env` File
-
-```env
-SECRET_KEY=your-secret-key
-API_KEY=your-ai-api-key
-```
-
----
-
-## 🧪 Dependencies (requirements.txt)
-
-```
-Flask
-python-dotenv
-requests
-```
-
-Install with:
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## 📸 Screenshots (Optional)
-
-![Screenshot 2025-04-06 162255](https://github.com/user-attachments/assets/0a52177e-1a7a-4a20-8dd5-7719f71af230)
-
----
-
-## 🧠 Future Plans
-
-- Add ML-based crop disease detection
-- Improve mobile responsiveness of the frontend
-- Enable cloud deployment (e.g., Render, Heroku, AWS)
-- Add SMS alert system for farmers
-- Support for multilingual interface
-
----
-
-## 👩‍💻 Developed By
-
-**Komal Lakhwan**  
-📧 Email: [akashlakhwan2329@gmail.com](mailto:akashlakhwan2329@gmail.com)  
-🚀 GitHub: [@SUPREME-AKASH-DEVELOPER](https://github.com/SUPREME-AKASH-DEVELOPER)
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more details.
-
-- Format this into the actual repo for you directly
+Made by **Komal Lakhwan** and [Akash Lakhwan](https://akash-portfolio-ashy.vercel.app/)

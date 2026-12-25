@@ -1,0 +1,6 @@
+// Keeps the field guide on the device, so it opens without the internet.
+const NAME = "field-guide-1", FILES = ["./", "style.css", "script.js", "guide.js", "art.js", "words.js", "icon.svg", "paper/paper.css", "paper/crumple.webp", "paper/rozha-one.woff2", "paper/rozha-one-hi.woff2", "paper/hind-400.woff2", "paper/hind-400-hi.woff2", "paper/hind-700.woff2", "paper/hind-700-hi.woff2"];
+self.addEventListener("install", (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== NAME && x.startsWith("field-guide")).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
+// The network first, so a new version always wins. The saved copy when there's no network.
+self.addEventListener("fetch", (e) => { const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== location.origin) return; e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(NAME).then((c) => c.put(e.request, copy))); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r ?? (e.request.mode === "navigate" ? caches.match("./") : Response.error())))); });
